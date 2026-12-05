@@ -1,13 +1,18 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCurrentUser } from '../services/api';
+import { getCurrentUser, getAppointmentStats } from '../services/api';
 import './Profile.css';
 
 const Profile = () => {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
+  const [stats, setStats] = useState({
+    totalAppointments: 0,
+    upcomingAppointments: 0,
+    completedAppointments: 0
+  });
   const [activeTab, setActiveTab] = useState('overview');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -25,7 +30,10 @@ const Profile = () => {
       }
 
       try {
-        const data = await getCurrentUser(token);
+        const [data, statsData] = await Promise.all([
+          getCurrentUser(token),
+          getAppointmentStats().catch(() => null)
+        ]);
 
         if (!active) return;
 
@@ -35,6 +43,9 @@ const Profile = () => {
         }
 
         setUser(data.user);
+        if (statsData?.stats) {
+          setStats(statsData.stats);
+        }
 
         localStorage.setItem(
           'user',
@@ -164,8 +175,11 @@ const Profile = () => {
             </div>
 
             <div className="profile-actions">
-              <button className="btn-edit-profile">
-                ✏️ Edit Profile
+              <button
+                className="btn-edit-profile"
+                onClick={() => navigate('/dashboard')}
+              >
+                {user.role === 'doctor' ? '✏️ Manage Doctor Profile' : '📅 Go to Dashboard'}
               </button>
 
               <button
@@ -255,6 +269,27 @@ const Profile = () => {
                         {user.role}
                       </span>
                     </div>
+
+                    {user.role === 'doctor' && user.doctorProfile && (
+                      <>
+                        <div className="info-row">
+                          <span className="info-label">
+                            Specialization
+                          </span>
+                          <span className="info-value">
+                            {user.doctorProfile.specialization}
+                          </span>
+                        </div>
+                        <div className="info-row">
+                          <span className="info-label">
+                            Consultation Fee
+                          </span>
+                          <span className="info-value">
+                            ₹{user.doctorProfile.consultationFee}
+                          </span>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -263,23 +298,23 @@ const Profile = () => {
 
                   <div className="stats-grid-mini">
                     <div className="mini-stat">
-                      <span className="mini-stat-num">12</span>
-                      <span className="mini-stat-label">
-                        Predictions
-                      </span>
-                    </div>
-
-                    <div className="mini-stat">
-                      <span className="mini-stat-num">3</span>
-                      <span className="mini-stat-label">
-                        Reports
-                      </span>
-                    </div>
-
-                    <div className="mini-stat">
-                      <span className="mini-stat-num">7</span>
+                      <span className="mini-stat-num">{stats.totalAppointments ?? 0}</span>
                       <span className="mini-stat-label">
                         Appointments
+                      </span>
+                    </div>
+
+                    <div className="mini-stat">
+                      <span className="mini-stat-num">{stats.upcomingAppointments ?? 0}</span>
+                      <span className="mini-stat-label">
+                        Upcoming
+                      </span>
+                    </div>
+
+                    <div className="mini-stat">
+                      <span className="mini-stat-num">{stats.completedAppointments ?? 0}</span>
+                      <span className="mini-stat-label">
+                        Completed
                       </span>
                     </div>
                   </div>

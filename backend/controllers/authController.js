@@ -15,6 +15,17 @@ const generateToken = (user) => {
   );
 };
 
+// Format user payload consistently without sensitive fields
+const formatAuthUser = (user) => ({
+  id: user._id.toString(),
+  name: user.name,
+  email: user.email,
+  mobile: user.mobile,
+  role: user.role,
+  avatar: user.avatar,
+  ...(user.role === 'doctor' ? { doctorProfile: user.doctorProfile } : {})
+});
+
 // REGISTER USER
 
 const register = async (req, res, next) => {
@@ -58,31 +69,13 @@ const register = async (req, res, next) => {
       email: normalizedEmail,
       mobile: mobile.trim(),
       password: hashedPassword,
-
-      // Never grant doctor privileges through public signup.
-      role: 'patient',
-
-      doctorVerificationStatus:
-        role === 'doctor' ? 'pending' : 'not_applicable'
+      role: role
     });
 
     return res.status(201).json({
-      message:
-        role === 'doctor'
-          ? 'Account created. Doctor verification is pending.'
-          : 'Registration successful',
-
+      message: 'Registration successful',
       token: generateToken(user),
-
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        mobile: user.mobile,
-        role: user.role,
-            avatar: user.avatar,
-        doctorVerificationStatus: user.doctorVerificationStatus
-      }
+      user: formatAuthUser(user)
     });
 
   } catch (error) {
@@ -135,15 +128,7 @@ const login = async (req, res, next) => {
     res.status(200).json({
       message: 'Login successful',
       token: generateToken(user),
-      user: {
-  id: user._id,
-  name: user.name,
-  email: user.email,
-  mobile: user.mobile,
-      avatar: user.avatar,
-  role: user.role,
-  doctorVerificationStatus: user.doctorVerificationStatus
-}
+      user: formatAuthUser(user)
     });
 
   } catch (error) {
@@ -153,18 +138,8 @@ const login = async (req, res, next) => {
 
 // GET CURRENT LOGGED-IN USER
 const getMe = async (req, res) => {
-  const user = req.user;
-
   return res.status(200).json({
-    user: {
-      id: user._id.toString(),
-      name: user.name,
-      email: user.email,
-      mobile: user.mobile,
-      role: user.role,
-      avatar: user.avatar,
-      doctorVerificationStatus: user.doctorVerificationStatus
-    }
+    user: formatAuthUser(req.user)
   });
 };
 

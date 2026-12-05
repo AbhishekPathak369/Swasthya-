@@ -10,6 +10,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
+import Predictor from './pages/Predictor';
 import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 
@@ -24,10 +25,11 @@ function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
-      <Route element={<ProtectedRoute />}>
-  <Route path="/profile" element={<Profile />} />
-</Route>
-        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/predictor" element={<Predictor />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Route>
       </Routes>
       <Footer />
     </div>
