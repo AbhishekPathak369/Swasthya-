@@ -12,6 +12,7 @@ import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
 import Predictor from './pages/Predictor';
 import ProtectedRoute from './components/ProtectedRoute';
+import Predictor from './pages/Predictor'; // <-- IMPORT Predictor COMPONENT
 import './App.css';
 
 function App() {

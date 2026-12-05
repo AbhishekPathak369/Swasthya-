@@ -544,9 +544,9 @@ const Dashboard = () => {
             </div>
             <div className="dash-hero-text">
               <span className="dash-role-badge">
-                {isDoctor ? '👨‍⚕️ Doctor' : '👤 Patient'}
+                {isDoctor ? <><DoctorIcon /> Doctor</> : <><UserIcon /> Patient</>}
               </span>
-              <h1>Welcome back, {user.name.split(' ')[0]}!</h1>
+              <h1>Welcome back, {user.name.split(' ')[0]}</h1>
               <p>
                 {isDoctor
                   ? 'Manage your patients, appointments, and professional profile — all in one place.'
@@ -571,7 +571,7 @@ const Dashboard = () => {
               </button>
             )}
             <button className="btn-logout-dash" onClick={handleLogout}>
-              🚪 Logout
+              <LogoutIcon /> Logout
             </button>
           </div>
           <div className="dash-hero-ornament"></div>
@@ -592,20 +592,20 @@ const Dashboard = () => {
 
         {/* ===== Stats Cards ===== */}
         <div className="dash-stats-grid">
-          {stats.map((s, i) => (
-            <div className="dash-stat-card" key={i}>
-              <div
-                className="stat-icon-box"
-                style={{ background: `${s.color}15`, color: s.color }}
-              >
-                {s.icon}
+          {stats.map((s, i) => {
+            const IconComponent = s.Icon;
+            return (
+              <div className="dash-stat-card" key={i}>
+                <div className="stat-icon-box" style={{ background: s.bg, color: s.color }}>
+                  <IconComponent />
+                </div>
+                <div>
+                  <span className="stat-val">{s.value}</span>
+                  <span className="stat-lbl">{s.label}</span>
+                </div>
               </div>
-              <div>
-                <span className="stat-val">{s.value}</span>
-                <span className="stat-lbl">{s.label}</span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* ===== Tabs ===== */}
@@ -614,7 +614,7 @@ const Dashboard = () => {
             className={`dash-tab ${activeTab === 'overview' ? 'active' : ''}`}
             onClick={() => setActiveTab('overview')}
           >
-            📊 Overview
+            <ChartIcon /> Overview
           </button>
           {!isDoctor && (
             <button
@@ -628,7 +628,7 @@ const Dashboard = () => {
             className={`dash-tab ${activeTab === 'appointments' ? 'active' : ''}`}
             onClick={() => setActiveTab('appointments')}
           >
-            📅 Appointments
+            <CalendarIcon /> Appointments
           </button>
           {isDoctor && (
             <button
@@ -642,7 +642,7 @@ const Dashboard = () => {
             className={`dash-tab ${activeTab === 'reports' ? 'active' : ''}`}
             onClick={() => setActiveTab('reports')}
           >
-            📄 Reports
+            <FileTextIcon size={16} /> Reports
           </button>
         </div>
 
@@ -652,11 +652,8 @@ const Dashboard = () => {
             <div className="dash-overview">
               <div className="dash-card">
                 <div className="dash-card-header">
-                  <h3>🕐 Recent Appointments</h3>
-                  <button
-                    className="link-btn"
-                    onClick={() => setActiveTab('appointments')}
-                  >
+                  <h3>Recent Appointments</h3>
+                  <button className="link-btn" onClick={() => setActiveTab('appointments')}>
                     View All →
                   </button>
                 </div>
@@ -670,7 +667,9 @@ const Dashboard = () => {
                   <div className="mini-list">
                     {appointments.slice(0, 4).map((a) => (
                       <div className="mini-item" key={a.id}>
-                        <div className="mini-item-icon">📅</div>
+                        <div className="mini-item-icon">
+                          <CalendarIcon />
+                        </div>
                         <div className="mini-item-body">
                           <strong>
                             {isDoctor
@@ -859,7 +858,7 @@ const Dashboard = () => {
                         <th>Date & Time</th>
                         <th>Fee</th>
                         <th>Status</th>
-                        <th>Action</th>
+                        <th>Actions</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1134,12 +1133,10 @@ const Dashboard = () => {
                 <div className="reports-grid">
                   {reports.map((r) => (
                     <div className="report-card" key={r.id}>
-                      <div className="report-icon">📄</div>
+                      <div className="report-icon"><FileTextIcon size={18} /></div>
                       <div className="report-info">
                         <strong>{r.name}</strong>
-                        <span>
-                          {r.size} • {r.date}
-                        </span>
+                        <span>{r.size} • {r.date}</span>
                       </div>
                     </div>
                   ))}
@@ -1269,10 +1266,7 @@ const Dashboard = () => {
                 <button
                   type="button"
                   className="btn-cancel"
-                  onClick={() => {
-                    setShowAppointmentModal(false);
-                    resetForm();
-                  }}
+                  onClick={() => { setShowAppointmentModal(false); resetForm(); }}
                 >
                   Cancel
                 </button>
