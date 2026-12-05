@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getCurrentUser } from '../services/api';
+import { getCurrentUser, getAppointmentStats } from '../services/api';
 import './Profile.css';
 
 /* ==========================================================
@@ -90,6 +90,11 @@ const Profile = () => {
   const navigate = useNavigate();
 
   const [user, setUser] = useState(null);
+  const [stats, setStats] = useState({
+    totalAppointments: 0,
+    upcomingAppointments: 0,
+    completedAppointments: 0
+  });
   const [activeTab, setActiveTab] = useState('overview');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -107,7 +112,10 @@ const Profile = () => {
       }
 
       try {
-        const data = await getCurrentUser(token);
+        const [data, statsData] = await Promise.all([
+          getCurrentUser(token),
+          getAppointmentStats().catch(() => null)
+        ]);
 
         if (!active) return;
 
@@ -117,6 +125,9 @@ const Profile = () => {
         }
 
         setUser(data.user);
+        if (statsData?.stats) {
+          setStats(statsData.stats);
+        }
 
         localStorage.setItem(
           'user',
@@ -259,13 +270,12 @@ const Profile = () => {
               </div>
             </div>
 
-            {/* Sidebar navigation */}
-            <nav className="profile-side-nav">
+            <div className="profile-actions">
               <button
-                className={`side-nav-item ${activeTab === 'overview' ? 'active' : ''}`}
-                onClick={() => setActiveTab('overview')}
+                className="btn-edit-profile"
+                onClick={() => navigate('/dashboard')}
               >
-                <UserIcon size={16} /> Overview
+                {user.role === 'doctor' ? '✏️ Manage Doctor Profile' : '📅 Go to Dashboard'}
               </button>
               <button
                 className={`side-nav-item ${activeTab === 'history' ? 'active' : ''}`}
@@ -320,44 +330,53 @@ const Profile = () => {
                         </span>
                       </div>
                     </div>
+
+                    {user.role === 'doctor' && user.doctorProfile && (
+                      <>
+                        <div className="info-row">
+                          <span className="info-label">
+                            Specialization
+                          </span>
+                          <span className="info-value">
+                            {user.doctorProfile.specialization}
+                          </span>
+                        </div>
+                        <div className="info-row">
+                          <span className="info-label">
+                            Consultation Fee
+                          </span>
+                          <span className="info-value">
+                            ₹{user.doctorProfile.consultationFee}
+                          </span>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </section>
 
-                {/* Activity summary */}
-                <section className="section-card">
-                  <header className="section-header">
-                    <div className="section-icon"><ChartIcon size={16} /></div>
-                    <div>
-                      <h2>Activity Summary</h2>
-                      <p>Your usage overview</p>
+                <div className="info-card">
+                  <h3>📊 Activity Summary</h3>
+
+                  <div className="stats-grid-mini">
+                    <div className="mini-stat">
+                      <span className="mini-stat-num">{stats.totalAppointments ?? 0}</span>
+                      <span className="mini-stat-label">
+                        Appointments
+                      </span>
                     </div>
-                  </header>
 
-                  <div className="section-body">
-                    <div className="activity-grid">
-                      <div className="activity-tile">
-                        <div className="activity-tile-icon blue">
-                          <ChartIcon size={18} />
-                        </div>
-                        <span className="activity-tile-num">12</span>
-                        <span className="activity-tile-lbl">Predictions</span>
-                      </div>
+                    <div className="mini-stat">
+                      <span className="mini-stat-num">{stats.upcomingAppointments ?? 0}</span>
+                      <span className="mini-stat-label">
+                        Upcoming
+                      </span>
+                    </div>
 
-                      <div className="activity-tile">
-                        <div className="activity-tile-icon violet">
-                          <FileTextIcon size={18} />
-                        </div>
-                        <span className="activity-tile-num">3</span>
-                        <span className="activity-tile-lbl">Reports</span>
-                      </div>
-
-                      <div className="activity-tile">
-                        <div className="activity-tile-icon green">
-                          <HospitalIcon size={18} />
-                        </div>
-                        <span className="activity-tile-num">7</span>
-                        <span className="activity-tile-lbl">Appointments</span>
-                      </div>
+                    <div className="mini-stat">
+                      <span className="mini-stat-num">{stats.completedAppointments ?? 0}</span>
+                      <span className="mini-stat-label">
+                        Completed
+                      </span>
                     </div>
                   </div>
                 </section>

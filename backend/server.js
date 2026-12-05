@@ -5,6 +5,10 @@ const cors = require('cors');
 const connectDB = require('./config/db');
 const predictRoutes = require('./routes/predict.routes');
 const authRoutes = require('./routes/authRoutes');
+const doctorRoutes = require('./routes/doctorRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+
 // Initialize Express
 const app = express();
 
@@ -12,7 +16,11 @@ const app = express();
 connectDB();
 
 // Middleware
-app.use(cors()); // Allows React on port 5173 to talk to Node on port 5000
+const allowedOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(',').map((o) => o.trim()).filter(Boolean)
+  : true;
+
+app.use(cors({ origin: allowedOrigins })); // Allows React frontend to talk to Node backend
 app.use(express.json()); // Parses incoming JSON payloads
 
 // Health Check Route
@@ -22,12 +30,18 @@ app.get('/health', (req, res) => {
 
 // Mount Routes
 app.use('/api/predict', predictRoutes);
-//auth Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/appointments', appointmentRoutes);
+app.use('/api/payments', paymentRoutes);
+
 // Global Error Handler
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(500).json({ error: 'Internal Server Error' });
+  res.status(err.status || 500).json({
+    error: 'Internal Server Error',
+    message: err.message || 'Internal Server Error'
+  });
 });
 
 // Start Server
