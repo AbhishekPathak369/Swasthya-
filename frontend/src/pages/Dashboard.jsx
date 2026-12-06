@@ -15,6 +15,14 @@ import {
   markPaymentFailed
 } from '../services/api';
 import './Dashboard.css';
+import {
+  Stethoscope as DoctorIcon,
+  User as UserIcon,
+  LogOut as LogoutIcon,
+  BarChart3 as ChartIcon,
+  Calendar as CalendarIcon,
+  FileText as FileTextIcon
+} from 'lucide-react';
 
 const ALL_DAYS = [
   'Monday',
@@ -593,7 +601,7 @@ const Dashboard = () => {
         {/* ===== Stats Cards ===== */}
         <div className="dash-stats-grid">
           {stats.map((s, i) => {
-            const IconComponent = s.Icon;
+            const IconComponent = s.icon;
             return (
               <div className="dash-stat-card" key={i}>
                 <div className="stat-icon-box" style={{ background: s.bg, color: s.color }}>

@@ -289,7 +289,7 @@ const Profile = () => {
               >
                 <SettingsIcon size={16} /> Settings
               </button>
-            </nav>
+            </div>
           </aside>
 
           {/* ---------- Main content ---------- */}
@@ -379,7 +379,7 @@ const Profile = () => {
                       </span>
                     </div>
                   </div>
-                </section>
+                </div>
 
                 {/* Recent predictions */}
                 <section className="section-card">

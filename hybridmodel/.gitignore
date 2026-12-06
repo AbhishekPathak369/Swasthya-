@@ -59,11 +59,7 @@ saved_models/
 *.joblib
 *.h5
 
-# ==========================================
-# Datasets (Usually too large for Git)
-# ==========================================
-datasets/
-*.csv
+
 
 # ==========================================
 # Jupyter Notebooks
