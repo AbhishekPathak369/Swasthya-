@@ -68,13 +68,18 @@ const Navbar = () => {
   };
 
   const getInitials = (name) => {
+    if (!name || typeof name !== "string") {
+        return "U";
+    }
+
     return name
-      .split(' ')
-      .map(n => n[0])
-      .join('')
-      .toUpperCase()
-      .slice(0, 2);
-  };
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((word) => word[0].toUpperCase())
+        .join("");
+};
 
   return (
     <nav className="navbar">
